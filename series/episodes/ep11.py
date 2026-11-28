@@ -55,9 +55,9 @@ SEGMENTS = [
     ("team", "t4", "Workers are specialists, and they can run at the same time. Each context stays small."),
     ("team", "t5", "It also has costs. You make more model calls, and errors are harder to trace. If one agent is enough, use one agent."),
     ("team", "t6", "Test every change with evals, as in episode 7."),
-    ("team", "t7", "You have now seen eleven of the twelve episodes. You went from a line and a loss to classifiers, networks, and production."),
+    ("team", "t7", "You have now seen eleven episodes. You went from a line and a loss to classifiers, networks, and production."),
     ("team", "t8", "You looked inside an LLM and built with one. Then you went deeper: fine-tuning, alignment, fast inference, and agents."),
-    ("team", "t9", "One episode is left: advanced RAG and evals. It shows how to find the right text and how to measure the result."),
+    ("team", "t9", "One deep dive is left: advanced RAG and evals. It shows how to find the right text and how to measure the result."),
 ]
 
 # TTS only: the subtitles keep the written form.

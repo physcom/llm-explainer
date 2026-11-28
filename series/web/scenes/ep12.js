@@ -590,17 +590,18 @@ SCENES_BY_EP.ep12 = (() => {
     const e7all = [cb.el, tcap, h3, h4, miss, gr];
     fadeOut(e7all, at("e8", 0), 0.4);
 
-    // e8-e10: the whole series
+    // e8-e9: the series so far (episodes 1-12); e10: five Serving episodes follow (dashed cards)
     fadeOut(ttl, at("e8", 0), 0.4);
-    const end1 = H(sc, "The series", { y: 78, size: 56, font: "serif", weight: 600 });
+    const end1 = H(sc, "The series so far", { y: 78, size: 56, font: "serif", weight: 600 });
     gsap.set(end1, { autoAlpha: 0 });
     fadeIn(end1, at("e8", 0.3), 0.6);
     const ser = DATA.series;
-    const pos2 = i => (i < 6 ? { x: 800 + (i - 2.5) * 250, y: 270 } : { x: 800 + (i - 6 - 2.5) * 250, y: 470 });
+    const pos2 = i => (i < 6 ? { x: 800 + (i - 2.5) * 250, y: 205 }
+      : i < 12 ? { x: 800 + (i - 6 - 2.5) * 250, y: 380 } : { x: 800 + (i - 12 - 2) * 250, y: 650 });
     const cards2 = ser.map((s, i) => {
-      const { x, y } = pos2(i), col = LEVEL_COLOR[s.level];
-      const r2 = rect(sc, x - 110, y - 70, 220, 140, col, { fill: hexA(col, 0.08), rx: 12, sw: 2.5 });
-      const n = H(sc, `Episode ${s.n}`, { x, y: y - 40, size: 18, color: C.dim, font: "mono" });
+      const { x, y } = pos2(i), col = LEVEL_COLOR[s.level], nx = i >= 12;
+      const r2 = rect(sc, x - 110, y - 70, 220, 140, col, { fill: hexA(col, nx ? 0.04 : 0.08), rx: 12, sw: 2.5, dash: nx ? "9 7" : "" });
+      const n = H(sc, nx ? `Episode ${s.n} · next` : `Episode ${s.n}`, { x, y: y - 40, size: 18, color: C.dim, font: "mono" });
       const t = H(sc, s.title, { x, y: y + 12, size: 23, weight: 600, wrap: 196 });
       return { r2, n, t, col, x, y };
     });
@@ -612,15 +613,16 @@ SCENES_BY_EP.ep12 = (() => {
     showCard(11, frac("e9", 0.86));
     tl.to(cards2[11].r2, { fill: hexA(cards2[11].col, 0.25), strokeWidth: 4, duration: 0.5 }, frac("e9", 0.9));
     const bx = cards2[7].x - 110, bx2 = cards2[11].x + 110;
-    const brk = S(sc.svg, "path", { d: `M${bx},572 L${bx},584 L${bx2},584 L${bx2},572` }, { fill: "none", stroke: LEVEL_COLOR["Deep dive"], strokeWidth: 3 });
+    const brk = S(sc.svg, "path", { d: `M${bx},462 L${bx},474 L${bx2},474 L${bx2},462` }, { fill: "none", stroke: LEVEL_COLOR["Deep dive"], strokeWidth: 3 });
     hide(brk);
-    const brkL = H(sc, "five deep dives", { x: (bx + bx2) / 2, y: 620, size: 24, color: LEVEL_COLOR["Deep dive"], weight: 600 });
+    const brkL = H(sc, "five deep dives", { x: (bx + bx2) / 2, y: 508, size: 24, color: LEVEL_COLOR["Deep dive"], weight: 600 });
     draw(brk, frac("e9", 0.6), 0.8);
     fadeIn(brkL, frac("e9", 0.7), 0.4, { dy: 0 });
-    const steps = ["pick one task", "write ten test cases", "build the simplest agent that passes them"];
-    const cta = steps.map((s, i) => chip(sc, `${i + 1}   ${s}`, [C.yellow, C.green, C.blue][i], { x: 800, y: 740, size: 28 }));
-    rowLayout(cta, 800, 36);
-    cta.forEach((c, i) => fadeIn(c, at("e10", [0.1, 1.6, 3.4][i]), 0.5));
+    // e10: part 3, serving
+    [12, 13, 14, 15, 16].forEach((i, k) => cards2[i] && showCard(i, frac("e10", [0.08, 0.16, 0.24, 0.32, 0.4][k])));
+    const srv = H(sc, "Part 3 · Serving: one model, many users, fast and at a known cost",
+      { x: 800, y: 775, size: 28, color: LEVEL_COLOR["Serving"], weight: 600 });
+    fadeIn(srv, frac("e10", 0.55), 0.5);
   }
 
   return { fail, chunk, hybrid, rerank, evals };

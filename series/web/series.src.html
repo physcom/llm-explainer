@@ -139,7 +139,7 @@ pre.out { background: transparent; border: 1px dashed var(--grid); color: #c9ccd
   <header>
     <p class="eyebrow" id="series-eyebrow">Narrated series</p>
     <h1><span class="ml">Machine learning</span> to <span class="ai">AI engineering</span></h1>
-    <p class="lede">From a line fitted to 24 houses to an application built on a large language model, then five deep dives: fine-tuning, alignment, fast inference, agents, and advanced RAG with evals. Each episode is an animated, narrated lesson with Python code that you can run.</p>
+    <p class="lede">From a line fitted to 24 houses to an application built on a large language model, then five deep dives (fine-tuning, alignment, fast inference, agents, advanced RAG with evals) and five episodes on serving one model to many users: the roofline, load tests, the scheduler, tuning knobs, and cost at scale. Each episode is an animated, narrated lesson with Python code that you can run.</p>
     <ol class="eps" id="eps" aria-label="Episodes"></ol>
   </header>
 
@@ -205,7 +205,7 @@ const C = {};
   ["fg", "dim", "faint", "grid", "blue", "yellow", "teal", "red", "green", "purple", "orange", "stage", "panel", "code"]
     .forEach(n => { C[n] = css.getPropertyValue("--" + n).trim(); });
 })();
-const LEVEL_COLOR = { "Base": C.blue, "Intermediate": C.green, "Advanced": C.purple, "AI engineering": C.yellow, "Deep dive": C.orange };
+const LEVEL_COLOR = { "Base": C.blue, "Intermediate": C.green, "Advanced": C.purple, "AI engineering": C.yellow, "Deep dive": C.orange, "Serving": C.teal };
 function hexA(hex, a) {
   const n = parseInt(hex.replace("#", ""), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;

@@ -28,6 +28,12 @@ SERIES = [
     ("ep10", "Deep dive", "Inference and serving"),
     ("ep11", "Deep dive", "Agents in depth"),
     ("ep12", "Deep dive", "Advanced RAG and evals"),
+    # Part 3: serving. Topics follow the roadmap github.com/patchy631/time-to-first-token (see research/serving_guide.md).
+    ("ep13", "Serving", "The roofline"),
+    ("ep14", "Serving", "Measure and load test"),
+    ("ep15", "Serving", "Inside the scheduler"),
+    ("ep16", "Serving", "Tuning knobs"),
+    ("ep17", "Serving", "Scale and economics"),
 ]
 ORDER = [e for e, _, _ in SERIES]
 

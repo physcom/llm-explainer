@@ -19,12 +19,26 @@ Voice: Windows SAPI ("Microsoft David Desktop"). One page with an episode picker
 | 10 | Deep dive | Inference and serving | phases, kvcache, batching, speed, cost | KV cache vs none; batching + paged memory simulation; speculative sampling; quantization |
 | 11 | Deep dive | Agents in depth | loop, plan, context, memory, team | ReAct loop with a stub model; plan-and-execute; memory + TF-IDF; orchestrator |
 | 12 | Deep dive | Advanced RAG and evals | fail, chunk, hybrid, rerank, evals | chunk size vs recall; BM25 + dense (LSA) + RRF; reranker; recall@k / MRR / grounding checks |
+| 13 | Serving | The roofline | regimes, intensity, roofline, phases, batch | Llama 3 8B arithmetic intensity + roofline points (serve_model); measured CPU roofline + fused vs unfused ops on the build machine |
+| 14 | Serving | Measure and load test | metrics, tails, sweep, knee, honest | TTFT/ITL/percentiles + Prometheus histogram estimate; rate sweep + concurrency sweep with knee and preemption; uniform vs heavy-tailed lengths |
+| 15 | Serving | Inside the scheduler | iteration, blocks, radix, chunked, budget | block manager with block tables, ref counts, hash prefix cache; radix tree with LRU on multi-turn chat; chunked prefill vs prefill-first + token budget sweep |
+| 16 | Serving | Tuning knobs | quant, quality, spec, crossover, evict | FP16/FP8/INT4 roofline effect + quality proxy (round-to-nearest vs activation-aware scaling); spec decoding crossover vs request rate; KV eviction: sink + window |
+| 17 | Serving | Scale and economics | disagg, autoscale, cost, router, publish | colocated vs disaggregated goodput under SLOs; autoscaling on queue depth vs a utilization signal; cost per million tokens + cost/latency/quality router with token budget; series wrap-up |
 
 Episodes 1-7 are the core course (frozen). Episodes 8-12 ("Deep dive", orange) were added 2026-11-21/22 from the topic map of
 https://www.dailydoseofds.com (its course lessons are members-only: only freely readable pages were used, as a cross-check;
 the notes are in `research/`). All narration and code are original; sources are primary papers and docs.
 ep1 r1 and ep7 e6 were reworded and ep7 got a new last line e8 (teaser for the deep dives); ep1 and ep7 scenes show only the first 7 series cards.
 ep12 closes the series: ep11 t7-t9 hand off to it, and ep12's last lines hold the series wrap-up and the call to action.
+
+Episodes 13-17 ("Serving", teal) were added 2026-11-28 from the roadmap https://github.com/patchy631/time-to-first-token
+("Learn LLM Inference Serving by Shipping One Service", 10 weeks, 50 sessions; README licence CC BY 4.0). The learning guide
+that maps every roadmap session to an episode is `research/serving_guide.md`. ep10 already teaches the basics (KV cache,
+paged attention, continuous batching, speculative decoding, quantization, caching); ep13-17 do not teach them again, they refer
+to "episode ten" and go deeper. All five share one simulation, `examples/serve_model.py` (roofline step cost + a vLLM-V1-style
+scheduler; Llama 3 8B and H100 constants imported from `ep10_kv_cache.py`). Nothing in it is a GPU measurement; scenes say so.
+If `serve_model.py` changes, delete `build/examples/ep1[3-7]_*.json` (the example cache is keyed by each file's own hash).
+ep12 e8-e10 now hand off to the Serving part; ep17 ends the series (wrap-up + call to action).
 
 ep2 is fixed: ep1's last narration line (k6) announces "a model that is good on old data but bad on new data".
 
@@ -84,6 +98,25 @@ Republish: Artifact publish `web/dist/series.html` with `files` = every `web/dis
       the series wrap-up and the call to action moved to the end of ep12 (e8-e10). 12 episodes, 353 narration lines,
       about 49 minutes; STE 0 problems; the offline page loads all 12 episodes with no scene errors. Sent: page, ep7, ep11, ep12.
       Rollback copy of version 3 (page, ep7, ep11): the session scratchpad `backup-v3/` (may be cleaned).
+- [x] Episodes 13-17 (Serving part, from github.com/patchy631/time-to-first-token) built by five parallel forks 2026-11-28, on a
+      shared simulation `examples/serve_model.py` written by the main session first. Integration: serve_model fixed after the
+      fork reviews (prefill attention is causal: c x (done + c/2); the spec-mode draft cost covers decodes only; no episode uses
+      spec mode), example caches cleared, narration numbers re-derived and changed lines re-recorded (conclusions unchanged);
+      ep11 t7/t9 and ep12 e8/e10 reworded + re-recorded (ep12 now hands off to Serving with five dashed teal cards; ep17 holds
+      the series wrap-up and call to action); ep7 teaser slice(7, 12), ep11 cards slice(0, 12); page lede updated; "Serving" =
+      teal in LEVEL_COLOR; "scheduling" and "autoscaling" added to TECH_ING. Released with build.py --release ep1 ... ep17 and
+      published 2026-11-28 (version 5). 17 episodes, 490 narration lines, about 70 minutes; STE 0 problems; the offline page
+      loads all 17 episodes and renders every line with no scene errors (headless Edge probe). Sent: page, ep11-ep17 mp4.
+      Learning guide: `research/serving_guide.md` and the page `web/dist/serving-guide.html`, published separately at
+      https://claude.ai/artifact/5Dh9DbYazzHjavmfweYiaF (private).
+- Serving lengths: ep13 4:15, ep14 4:16, ep15 4:12, ep16 4:15, ep17 4:34 (longest in the series).
+- ep13-17 known flaws: voice not auditioned; every serving number except ep13's CPU roofline is the serve_model simulation
+  (ideal roofline + 1 ms step overhead, no GPU measurement; scenes say so); ep13's CPU numbers are a real measurement whose
+  cache (build/examples/ep13_cpu_roofline.py.json) feeds the narration: if it is deleted, the numbers change and make_voice.py
+  ep13 must run again; ep14 Prometheus estimate error is only +3% after the causal fix (narration says 241 vs 233 ms);
+  ep16 quality table is a toy tuned to show the 1-2% rule, spec crossover uses an assumed 0.6 acceptance and 1B draft;
+  ep17 SLOs, 50 GB/s link, $2.50/GPU-hour, CPU signal and 120 s start-up are assumptions on screen; ep17 70B backend ignores
+  inter-GPU traffic; ep16 chart labels "+0.44 %"/"+1.17 %" touch the dashed 1%/2% lines (cosmetic).
 - Episode lengths: ep8 4:14, ep9 4:02, ep10 4:10, ep11 4:13, ep12 4:30 (over the 4:00 target; ep12 is the longest).
 - ep12 known flaws: voice not auditioned (BM25, RRF, MRR and the ordinals "eighth", "twenty fourth" are respelled for the
   voice); 21 questions on a 42-paragraph hand-written handbook, so one question is 4.8 points and the results hold for that

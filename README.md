@@ -1,14 +1,14 @@
 # ML to AI Engineering: a narrated, animated series
 
-Twelve short video-style lessons that take you from **a line fitted to 24 houses** to **agents, fast inference and advanced RAG**.
+Seventeen short video-style lessons that take you from **a line fitted to 24 houses** to **agents, advanced RAG and serving an LLM to many users, fast and at a known cost**.
 Each episode is an animated, narrated web page in the style of 3Blue1Brown, with runnable Python code and the real output of that code on screen.
 The narration is written in Simplified Technical English (ASD-STE100 style) so that it is easy to follow, also for readers whose first language is not English.
 
 | | |
 |---|---|
-| **Episodes** | 12: a 7-episode core course and 5 "deep dive" episodes |
-| **Narration** | about 49 minutes, 353 lines, one synthetic voice (Windows SAPI, "Microsoft David Desktop") |
-| **Code** | 37 Python files; 35 run during the build and their real output is shown, 2 need an API key |
+| **Episodes** | 17: a 7-episode core course, 5 "deep dive" episodes and a 5-episode "Serving" part |
+| **Narration** | about 70 minutes, 490 lines, one synthetic voice (Windows SAPI, "Microsoft David Desktop") |
+| **Code** | 52 Python files; 50 run during the build and their real output is shown, 2 need an API key |
 | **Stack** | Python (NumPy, scikit-learn, SciPy, PyAV, FastAPI) to build; SVG + [GSAP](https://gsap.com) in the browser to play |
 
 ## Contents
@@ -16,7 +16,7 @@ The narration is written in Simplified Technical English (ASD-STE100 style) so t
 | Section | What you find there |
 |---|---|
 | [Watch it](#watch-it) | Open the series in your browser in one step, and how the player works |
-| [The learning path](#the-learning-path) | A graph of the 12 episodes and what builds on what |
+| [The learning path](#the-learning-path) | A graph of the 17 episodes and what builds on what |
 | [Episodes at a glance](#episodes-at-a-glance) | A table of every episode: level, scenes, runnable examples, length |
 | [What each episode teaches](#what-each-episode-teaches) | A short description of each episode |
 | [A taste of the examples](#a-taste-of-the-examples) | Real numbers that the code in episode 12 prints |
@@ -32,7 +32,7 @@ The narration is written in Simplified Technical English (ASD-STE100 style) so t
 ## Watch it
 
 Open **[`series/local/index.html`](series/local/index.html)** in a browser (tested in Microsoft Edge).
-It is a complete offline copy: the page, the 12 narration tracks and the animation library are in the same folder.
+It is a complete offline copy: the page, the 17 narration tracks and the animation library are in the same folder.
 Without internet the web fonts fall back to system fonts.
 
 `series/web/dist/series.html` is the same page for web hosting. It expects the `epN.mp4` files next to it and loads GSAP from a CDN.
@@ -84,6 +84,26 @@ flowchart LR
     E7 -.->|"builds on"| E12
 ```
 
+**Serving.** Watch in order 13 to 17, after episode 10. The learning guide [`series/research/serving_guide.md`](series/research/serving_guide.md) maps every session of the source roadmap to these episodes.
+
+```mermaid
+flowchart LR
+    classDef deep fill:#4d2c0f,stroke:#ffa040,color:#ffffff
+    classDef srv  fill:#0f4038,stroke:#5cd0b3,color:#ffffff
+
+    E10["10 · Inference<br/>and serving<br/>(the basics)"]:::deep
+    E13["13 · The roofline"]:::srv
+    E14["14 · Measure and<br/>load test"]:::srv
+    E15["15 · Inside the<br/>scheduler"]:::srv
+    E16["16 · Tuning<br/>knobs"]:::srv
+    E17["17 · Scale and<br/>economics"]:::srv
+
+    E12["12 · Advanced RAG<br/>and evals"]:::deep --> E13 --> E14 --> E15 --> E16 --> E17
+    E10 -.->|"builds on"| E13
+    E10 -.->|"builds on"| E15
+    E10 -.->|"builds on"| E16
+```
+
 Runtime by level, in minutes:
 
 ```mermaid
@@ -93,6 +113,7 @@ pie showData title Narration time by level (minutes)
     "Advanced (5-6)" : 8.1
     "AI engineering (7)" : 4.2
     "Deep dive (8-12)" : 21.1
+    "Serving (13-17)" : 21.5
 ```
 
 ## Episodes at a glance
@@ -111,6 +132,11 @@ pie showData title Narration time by level (minutes)
 | 10 | Deep dive | **Inference and serving** | prefill and decode · the KV cache · batching and paged memory · faster decoding · cache and route | decode with and without a KV cache · batching and paged memory · speculative decoding and quantization · prompt caching and routing | 4:10 |
 | 11 | Deep dive | **Agents in depth** | the agent loop · planning · context engineering · memory · many agents | a ReAct loop · plan, run, re-plan · short-term and long-term memory · an orchestrator and two workers | 4:13 |
 | 12 | Deep dive | **Advanced RAG and evals** | where basic RAG fails · chunks · hybrid search · reranker · evals for RAG | a small corpus · TF-IDF, BM25, dense, fusion and a reranker · chunking · hybrid search · two-stage search · RAG evals | 4:30 |
+| 13 | Serving | **The roofline** | three regimes · arithmetic intensity · the roofline · prefill and decode on the plot · batch size | arithmetic intensity of Llama 3 8B on an H100 · a measured CPU roofline and operator fusion on the build machine | 4:15 |
+| 14 | Serving | **Measure and load test** | TTFT, ITL, throughput · percentiles and the tail · sweep the load · the knee · an honest benchmark | metrics and a Prometheus-style percentile · rate and concurrency sweeps with the knee and preemption · uniform vs heavy-tailed lengths | 4:16 |
+| 15 | Serving | **Inside the scheduler** | iteration-level scheduling · block tables · RadixAttention · chunked prefill · the token budget | a block manager with prefix caching · a radix tree with LRU · chunked prefill and the token budget | 4:12 |
+| 16 | Serving | **Tuning knobs** | FP8 and INT4 · the quality table · speculative decoding · the crossover · KV eviction | quantization speed and quality (round-to-nearest vs activation-aware) · the speculative-decoding crossover · attention sinks and a window | 4:15 |
+| 17 | Serving | **Scale and economics** | disaggregation · autoscaling · cost per million tokens · router and token budget · publish | colocated vs disaggregated goodput · autoscaling on queue depth · cost, a router and a token budget | 4:34 |
 
 ## What each episode teaches
 
@@ -130,7 +156,15 @@ pie showData title Narration time by level (minutes)
 9. **Alignment and reasoning.** Go beyond imitation: a reward model learned from human preferences, RLHF with PPO and its KL penalty, rewards that a rule can check, and GRPO, the method behind many reasoning models.
 10. **Inference and serving.** Why generation is slow and how to make it fast: prefill and decode, the KV cache, continuous batching and paged memory, speculative decoding, quantization, caching and routing. Costs are computed from stated configurations.
 11. **Agents in depth.** The ReAct loop, plans that can be repaired, context engineering, short-term and long-term memory, and teams of agents with an orchestrator. The models in the examples are scripted stand-ins; the tools are real.
-12. **Advanced RAG and evals.** Where basic RAG fails and how to fix it: how you split the text, hybrid search (BM25 + dense + reciprocal rank fusion), a reranker, and how to measure the search and the answer separately. It ends the series with a wrap-up and a task for you.
+12. **Advanced RAG and evals.** Where basic RAG fails and how to fix it: how you split the text, hybrid search (BM25 + dense + reciprocal rank fusion), a reranker, and how to measure the search and the answer separately.
+
+**Serving** (follows the roadmap [Learn LLM Inference Serving by Shipping One Service](https://github.com/patchy631/time-to-first-token); the learning guide is [`series/research/serving_guide.md`](series/research/serving_guide.md))
+
+13. **The roofline.** Compute, memory bandwidth and overhead; arithmetic intensity; the roofline and its ridge point. Decode of one request sits far left (memory-bound), prefill sits right (compute-bound), and batching moves decode to the right.
+14. **Measure and load test.** TTFT, inter-token latency, throughput and queue depth; p50, p95 and p99; how Prometheus estimates percentiles; sweeps of request rate and concurrency; the knee and preemption; what makes a benchmark honest.
+15. **Inside the scheduler.** Iteration-level scheduling and the token budget of one engine step; block tables, reference counts and prefix caching in vLLM; RadixAttention in SGLang; chunked prefill and the trade between TTFT and inter-token latency.
+16. **Tuning knobs.** FP8 and INT4 on the roofline and in a quality table; the speculative-decoding crossover as load grows; long context with attention sinks and a recent window.
+17. **Scale and economics.** Prefill/decode disaggregation and goodput under SLOs; autoscaling on queue depth, not CPU; cost per million tokens and why utilization drives it; a router with a token budget; the pre-publish benchmark checklist. It ends the series with a wrap-up and a task for you.
 
 ## A taste of the examples
 
@@ -172,7 +206,7 @@ flowchart TD
 **The audio is the clock.** Each narration line is one WAV file. The build joins the lines into one AAC track per episode and records the start time and length of every line.
 In a scene, you place each animation relative to a line, for example `at("c3", 0.5)` (half a second into line `c3`) or `frac("c3", 0.4)` (40 % through it). If you change the narration, the animation follows.
 
-**Nothing on screen is typed by hand.** Numbers come from `nums()` in the episode module, and from the real output of the examples. In the newer episodes (8 to 12 most of all), the module also `assert`s the claims that the narration makes, so the build stops if the narration and the numbers disagree.
+**Nothing on screen is typed by hand.** Numbers come from `nums()` in the episode module, and from the real output of the examples. In the newer episodes (8 to 17 most of all), the module also `assert`s the claims that the narration makes, so the build stops if the narration and the numbers disagree.
 
 **The episode contract**
 
@@ -228,8 +262,8 @@ python ste_check.py ep12               # check the narration rules (0 problems r
 python make_voice.py ep12              # record the voice (only changed lines are made again)
 python build.py --eps ep12             # test build of one episode -> web/dist/test-ep12.html
 python tools/sheet.py ep12             # contact sheets for the visual check -> build/sheets/
-python build.py --release ep1 ep2 ep3 ep4 ep5 ep6 ep7 ep8 ep9 ep10 ep11 ep12
-                                       # final pages + 12 mp4 files + the offline copy in local/
+python build.py --release ep1 ep2 ep3 ep4 ep5 ep6 ep7 ep8 ep9 ep10 ep11 ep12 ep13 ep14 ep15 ep16 ep17
+                                       # final pages + 17 mp4 files + the offline copy in local/
 ```
 
 The `audio/` folders (about 250 MB of WAV files) are **not** in the repository. `make_voice.py` makes them again on Windows. The finished narration is already inside the `.mp4` files.
@@ -239,16 +273,16 @@ The `audio/` folders (about 250 MB of WAV files) are **not** in the repository. 
 ```
 llm-explainer-video/
 ├── README.md
-├── series/                      the 12-episode series
+├── series/                      the 17-episode series
 │   ├── OUTLINE.md               outline, episode contract, status, known flaws
 │   ├── episodes/                one module per episode: narration, chapters, examples, sources, nums()
-│   ├── examples/                37 runnable Python files that the pages show
+│   ├── examples/                52 runnable Python files that the pages show (serve_model.py: the shared server simulation of episodes 13-17)
 │   ├── web/
 │   │   ├── series.src.html      the player: picker, stage, subtitles, code, transcript, sources
 │   │   ├── scenes/              one JavaScript file per episode: animated SVG scenes
 │   │   └── dist/                built page and one narration track (.mp4) per episode
-│   ├── local/                   offline copy: index.html, 12 mp4 files, GSAP
-│   ├── research/                notes used as a topic map for episodes 8 to 12
+│   ├── local/                   offline copy: index.html, 17 mp4 files, GSAP
+│   ├── research/                topic-map notes for episodes 8 to 12, and serving_guide.md, the learning guide for 13 to 17
 │   ├── tools/sheet.py           contact sheets from headless Edge
 │   ├── build.py                 builds the audio tracks and the page
 │   ├── make_voice.py            makes one WAV per narration line (Windows SAPI)
@@ -272,7 +306,8 @@ The series says this on screen, and this list repeats it:
 - **Prices change.** The price table in episode 10 was read from the Anthropic pricing page on 2026-11-22. Check `examples/ep10_cache_route.py` if you need current prices.
 - **Two examples are not run.** The Claude API examples of episode 7 need a key, so the page shows the code and says why there is no output.
 - **The voice is synthetic.** It was not auditioned line by line. Some terms are respelled for the voice (for example "B M 25"); if one sounds wrong, change it in the `SPOKEN` list of that episode.
-- **Length.** Most episodes run a few seconds over four minutes; episode 12 runs 4:30.
+- **Serving numbers are a simulation.** Episodes 14 to 17 run `examples/serve_model.py`: a roofline cost model of Llama 3 8B on one H100 plus a vLLM-style scheduler. It is not a GPU measurement, the scenes say so, and real servers reach a smaller part of the peak. The only real measurement is the CPU roofline in episode 13, which is measured on the build machine (its numbers change from machine to machine). SLOs, the GPU price ($2.50 per GPU-hour), the link speed and the draft-model acceptance rate are stated assumptions.
+- **Length.** Most episodes run a few seconds over four minutes; episode 12 runs 4:30 and episode 17 runs 4:34.
 
 ## Add an episode
 
@@ -280,11 +315,12 @@ The series says this on screen, and this list repeats it:
 2. Write `episodes/epN.py` (the contract above), the examples in `examples/`, and `web/scenes/epN.js`.
 3. Run `ste_check.py epN` until it reports 0 problems, then `make_voice.py epN`.
 4. Test with `build.py --eps epN` and `tools/sheet.py epN`. Look at the sheet for every narration line.
-5. Update the neighbours: the hand-off line in the previous episode, the teaser in episode 7, the intro text in `web/series.src.html`, and `OUTLINE.md`.
+5. Update the neighbours: the hand-off line in the previous episode, the series wrap-up (it lives at the end of the last episode), the intro text and `LEVEL_COLOR` in `web/series.src.html`, and `OUTLINE.md`. Scenes that draw series cards take fixed slices of `DATA.series` (episode 7: `slice(7, 12)`, episode 11: `slice(0, 12)`, episode 12: all cards); check them.
 6. Run `build.py --release` with all episodes.
 
 ## Sources and credits
 
 - Each episode lists its own sources (papers, official docs) in its `SOURCES`, and the page shows them under the player. Examples are the BM25 review by Robertson and Zaragoza, reciprocal rank fusion by Cormack et al., ReAct by Yao et al., and the Anthropic documentation for tool use and prompt caching.
+- Episodes 13 to 17 follow the roadmap [patchy631/time-to-first-token](https://github.com/patchy631/time-to-first-token) (README licence CC BY 4.0). Its performance figures appear only as the sources' own claims. Narration, scenes, simulation and code are original.
 - Episodes 8 to 12 follow the topic map of [dailydoseofds.com](https://www.dailydoseofds.com). Its course lessons are members-only and were **not** used. Only freely readable pages served as a cross-check, and the notes are in [`series/research/`](series/research/). All narration, scenes and code are original.
 - The narration style follows the ASD-STE100 Simplified Technical English specification. No license file has been added to this repository yet.

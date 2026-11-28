@@ -1,0 +1,365 @@
+<title>Serving Learning Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Layout: one reading column (about 68ch) with a sticky topic index on wide screens.
+   Each topic = week chip + episode link, core idea, details, deliverable, reading list. */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --fg: #1a1f24; --dim: #5b6670; --rule: #dde2e0;
+  --accent: #127a66;          /* Serving teal, darkened for light ground */
+  --compute: #7a4fc4;         /* compute roof / prefill (purple, as in the series) */
+  --memory: #127a66;          /* memory roof / decode (teal) */
+  --mark: #b5651d;
+  --code-bg: #eef1ef;
+  --f-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d0f14; --panel: #141821; --fg: #ece9e2; --dim: #8f97a3; --rule: #2a303b;
+  --accent: #5cd0b3; --compute: #b189e0; --memory: #5cd0b3; --mark: #ff9f43; --code-bg: #10131a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d0f14; --panel: #141821; --fg: #ece9e2; --dim: #8f97a3; --rule: #2a303b;
+  --accent: #5cd0b3; --compute: #b189e0; --memory: #5cd0b3; --mark: #ff9f43; --code-bg: #10131a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16.5px/1.62 var(--f-body); }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.page {
+  max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px;
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 900px) { .page { grid-template-columns: 210px minmax(0, 1fr); } }
+.toc { display: none; }
+@media (min-width: 900px) {
+  .toc { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 14px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .toc a { color: var(--dim); text-decoration: none; display: grid; grid-template-columns: 1.6em 1fr; }
+  .toc a:hover { color: var(--fg); }
+  .toc .n { font-family: var(--f-mono); color: var(--accent); }
+  .toc p { font: 500 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+}
+main { min-width: 0; display: grid; gap: 56px; }
+main > * { min-width: 0; }
+.eyebrow { font: 500 12px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(34px, 5.4vw, 52px); }
+h2 { font-size: clamp(26px, 3.4vw, 34px); }
+h3 { font-size: 20px; margin-top: 6px; }
+p, li { max-width: 68ch; }
+.lede { font-size: 18.5px; color: var(--dim); margin: 0; }
+header { display: grid; gap: 14px; }
+.meta { font-size: 14px; color: var(--dim); margin: 0; }
+
+.note { border-left: 3px solid var(--mark); padding: 4px 0 4px 14px; color: var(--dim); font-size: 15px; margin: 0; }
+.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+td code, p code, li code { font: 13.5px var(--f-mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+section.topic { display: grid; gap: 16px; scroll-margin-top: 24px; }
+.topic-head { display: grid; gap: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag { font: 500 12px var(--f-mono); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--dim); }
+.watch { font: 600 13px var(--f-body); padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--bg); text-decoration: none; }
+.watch:hover { filter: brightness(1.08); }
+.core { font-size: 17.5px; margin: 0; }
+.core strong { color: var(--fg); }
+ul.pts { margin: 0; padding-left: 1.2em; display: grid; gap: 7px; }
+.box { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.box h3 { font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0; }
+.box p { margin: 0; }
+.reads { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 15px; }
+.claim { color: var(--mark); font-weight: 500; }
+.formula { font: 15px var(--f-mono); background: var(--code-bg); border-radius: 8px; padding: 12px 16px; overflow-x: auto; white-space: nowrap; }
+
+figure { margin: 0; display: grid; gap: 6px; }
+figure .chart { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 8px; }
+figure svg { display: block; width: 100%; min-width: 520px; height: auto; }
+figcaption { font-size: 13.5px; color: var(--dim); }
+svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--dim); }
+svg .lab { font-size: 12px; font-weight: 500; }
+
+.check { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; cursor: pointer; }
+.check input { margin-top: 5px; accent-color: var(--accent); width: 16px; height: 16px; }
+footer { font-size: 14px; color: var(--dim); border-top: 1px solid var(--rule); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="page">
+  <nav class="toc" aria-label="Topics">
+    <p>Topics</p>
+    <ol>
+      <li><a href="#use"><span class="n">·</span>How to use</a></li>
+      <li><a href="#roofline"><span class="n">1</span>The roofline</a></li>
+      <li><a href="#measure"><span class="n">2</span>Measure, then load test</a></li>
+      <li><a href="#engine"><span class="n">3</span>Inside the engine</a></li>
+      <li><a href="#knobs"><span class="n">4</span>Tuning knobs</a></li>
+      <li><a href="#scale"><span class="n">5</span>Scale and economics</a></li>
+      <li><a href="#publish"><span class="n">6</span>Publish and keep reading</a></li>
+      <li><a href="#glossary"><span class="n">·</span>Glossary</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header>
+      <p class="eyebrow">Learning guide · Serving part · episodes 13 to 17</p>
+      <h1>LLM inference serving, in one guide</h1>
+      <p class="lede">One order through the roadmap <a href="https://github.com/patchy631/time-to-first-token">Learn LLM Inference Serving by Shipping One Service</a>: the core idea of each topic in a few lines, the episode that animates it, and the sessions that make you build it.</p>
+      <p class="meta">Source roadmap: patchy631/time-to-first-token, 10 weeks, 50 sessions of 30 minutes (README licence CC BY 4.0). Collected 2026-11-28.</p>
+      <p class="note">Figures in <span class="claim">orange</span> are the sources' own claims, not results we reproduced. Numbers in the videos come from the episode code and from a simulation of one H100 (<code>serve_model.py</code>), never from a GPU measurement.</p>
+    </header>
+
+    <section class="topic" id="use">
+      <h2>How to use this guide</h2>
+      <ol class="steps">
+        <li>Watch <a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep10">episode 10, Inference and serving</a> first. It teaches the basics this part builds on: prefill and decode, the KV cache, continuous batching, paged attention, speculative decoding, quantization and prompt caching.</li>
+        <li>For each topic: read the core idea, watch the episode, then do the roadmap sessions. The build sessions need a rented GPU; the videos and their Python examples run on any laptop.</li>
+        <li>Keep one service. Every build session adds to the same OpenAI-compatible endpoint: deploy it, measure it, load test it, tune it, put a router in front of it, and publish a benchmark.</li>
+      </ol>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Topic</th><th>Weeks</th><th>Video</th><th>Examples you can run</th></tr></thead>
+          <tbody>
+            <tr><td>0 · Basics</td><td class="num">—</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep10">10 · Inference and serving</a></td><td><code>ep10_kv_cache.py</code>, <code>ep10_batching_sim.py</code></td></tr>
+            <tr><td>1 · The roofline</td><td class="num">1</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep13">13 · The roofline</a></td><td><code>ep13_roofline.py</code>, <code>ep13_cpu_roofline.py</code></td></tr>
+            <tr><td>2 · Measure, then load test</td><td class="num">3, 5</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep14">14 · Measure and load test</a></td><td><code>ep14_metrics.py</code>, <code>ep14_sweep.py</code>, <code>ep14_lengths.py</code></td></tr>
+            <tr><td>3 · Inside the engine</td><td class="num">2, 4</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep15">15 · Inside the scheduler</a></td><td><code>ep15_block_manager.py</code>, <code>ep15_radix_tree.py</code>, <code>ep15_chunked.py</code></td></tr>
+            <tr><td>4 · Tuning knobs</td><td class="num">6, 7</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep16">16 · Tuning knobs</a></td><td><code>ep16_quant.py</code>, <code>ep16_spec_crossover.py</code>, <code>ep16_kv_evict.py</code></td></tr>
+            <tr><td>5 · Scale and economics</td><td class="num">8, 9</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep17">17 · Scale and economics</a></td><td><code>ep17_disagg.py</code>, <code>ep17_autoscale.py</code>, <code>ep17_cost_router.py</code></td></tr>
+            <tr><td>6 · Publish and keep reading</td><td class="num">10</td><td><a href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep17">17 · last chapter</a></td><td>the checklist below</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The videos put measurement (episode 14) before the engine internals (episode 15), while the roadmap installs vLLM in week 2 so that you have a service early. Each internal is easier to judge once you know what TTFT and inter-token latency are.</p>
+    </section>
+
+    <section class="topic" id="roofline">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 1</span><span class="tag">Roadmap week 1</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep13">Watch episode 13</a></div>
+        <h2>The roofline: one plot behind every optimization</h2>
+      </div>
+      <p class="core">A kernel is limited by <strong>compute</strong> (FLOPs per second), <strong>memory bandwidth</strong> (bytes per second) or <strong>overhead</strong> (Python, scheduling, kernel launches). Arithmetic intensity is the FLOPs a kernel does for each byte it moves. Attainable speed = min(peak compute, bandwidth × intensity). The two roofs meet at the ridge point: about <strong>295 FLOPs per byte</strong> on an H100 SXM.</p>
+      <figure>
+        <div class="chart">
+          <svg viewBox="0 0 640 300" role="img" aria-label="Roofline of an H100 SXM on log axes. The memory roof rises at 3.35 TB/s until the ridge at 295 FLOPs per byte, then the compute roof is flat at 989 TFLOP/s. Decode at batch 1 sits at intensity 1 and 3.35 TFLOP/s; decode at batch 64 with 1,024-token contexts at intensity 43; prefill of 2,048 tokens at intensity 2,082 on the compute roof.">
+            <g stroke="var(--rule)" stroke-width="1">
+              <line x1="60" y1="20" x2="620" y2="20"/><line x1="60" y1="80" x2="620" y2="80"/><line x1="60" y1="140" x2="620" y2="140"/><line x1="60" y1="200" x2="620" y2="200"/>
+              <line x1="172" y1="20" x2="172" y2="260"/><line x1="284" y1="20" x2="284" y2="260"/><line x1="396" y1="20" x2="396" y2="260"/><line x1="508" y1="20" x2="508" y2="260"/>
+            </g>
+            <g stroke="var(--dim)" stroke-width="1.2" fill="none"><line x1="60" y1="260" x2="620" y2="260"/><line x1="60" y1="20" x2="60" y2="260"/></g>
+            <g text-anchor="middle">
+              <text x="60" y="276">0.1</text><text x="172" y="276">1</text><text x="284" y="276">10</text><text x="396" y="276">100</text><text x="508" y="276">1,000</text><text x="620" y="276">10,000</text>
+              <text x="340" y="294">arithmetic intensity: FLOPs per byte (log scale)</text>
+            </g>
+            <g text-anchor="end">
+              <text x="54" y="264">0.1</text><text x="54" y="204">1</text><text x="54" y="144">10</text><text x="54" y="84">100</text><text x="54" y="24">1,000</text>
+            </g>
+            <text x="64" y="14" text-anchor="start">TFLOP/s (log scale)</text>
+            <polyline points="60,228.5 448.6,20.3" fill="none" stroke="var(--memory)" stroke-width="3"/>
+            <polyline points="448.6,20.3 620,20.3" fill="none" stroke="var(--compute)" stroke-width="3"/>
+            <line x1="448.6" y1="20.3" x2="448.6" y2="260" stroke="var(--mark)" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <text class="lab" x="454" y="250" style="fill: var(--mark)">ridge 295</text>
+            <text class="lab" x="185" y="186" style="fill: var(--memory)" transform="rotate(-28 185 186)">memory · 3.35 TB/s</text>
+            <text class="lab" x="616" y="40" text-anchor="end" style="fill: var(--compute)">compute · 989 TFLOP/s</text>
+            <circle cx="172" cy="168.5" r="5.5" fill="var(--memory)"/>
+            <text class="lab" x="162" y="152" text-anchor="end" style="fill: var(--fg)">decode, batch 1</text>
+            <circle cx="354.9" cy="70.5" r="5.5" fill="var(--memory)"/>
+            <text class="lab" x="380" y="106" text-anchor="middle" style="fill: var(--fg)">decode, batch 64</text>
+            <circle cx="543.7" cy="20.3" r="5.5" fill="var(--compute)"/>
+            <text class="lab" x="540" y="62" text-anchor="middle" style="fill: var(--fg)">prefill, 2,048 tokens</text>
+          </svg>
+        </div>
+        <figcaption>Llama 3 8B, 16-bit, NVIDIA H100 SXM data sheet roofs. Intensities from <code>serve_model.step_cost</code>: decode batch 1 ≈ 1, decode batch 64 with 1,024-token contexts ≈ 43, prefill of 2,048 tokens ≈ 2,082. A model, not a measurement.</figcaption>
+      </figure>
+      <ul class="pts">
+        <li>A matrix multiply with the weights does about 2 × batch × params FLOPs and reads 2 × params bytes, so its intensity is about the number of tokens in the step.</li>
+        <li><strong>Decode</strong> of one request is far left of the ridge: memory-bound. The GPU waits for the weights.</li>
+        <li><strong>Prefill</strong> of a long prompt is right of the ridge: compute-bound.</li>
+        <li><strong>Batching</strong> moves decode to the right, and long contexts pull it back, because every token also reads its KV cache.</li>
+        <li>Quantization cuts bytes, batching raises intensity, speculative decoding spends spare FLOPs, disaggregation separates the two phases, and operator fusion removes memory round trips.</li>
+      </ul>
+      <div class="box"><h3>Deliverable</h3><p>Derive the arithmetic intensity of your model by hand for prefill and decode, and say which phase is bandwidth-bound and why.</p></div>
+      <div class="box"><h3>Check yourself</h3><p>Why does a GPU with more FLOPs not make single-user decode faster? How many tokens per step does an 8B model need to reach the H100 ridge?</p></div>
+      <ul class="reads">
+        <li>Horace He, <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a></li>
+        <li><a href="https://www.youtube.com/watch?v=6OBtO9niT00">Stanford CS336 lecture 5: GPUs</a> · <a href="https://github.com/stanford-cs336/spring2025-lectures">slides</a></li>
+        <li>kipply, <a href="https://kipp.ly/transformer-inference-arithmetic/">Transformer Inference Arithmetic</a></li>
+        <li>Buffer: <a href="https://www.youtube.com/watch?v=fcgPYo3OtV0">CS336 lecture 10: Inference</a></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="measure">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 2</span><span class="tag">Roadmap weeks 3 and 5</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep14">Watch episode 14</a></div>
+        <h2>Measure first, then load test</h2>
+      </div>
+      <p class="core">Build the lens before you tune. Without a dashboard and a reproducible load test, no later change can be verified.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Meaning</th><th>What moves it</th></tr></thead>
+          <tbody>
+            <tr><td>TTFT</td><td>arrival → first output token</td><td>queue wait + prefill</td></tr>
+            <tr><td>ITL (TPOT)</td><td>time between two output tokens of one request</td><td>decode step time, stalls from prefill</td></tr>
+            <tr><td>End-to-end</td><td>≈ TTFT + ITL × (output tokens − 1)</td><td>both</td></tr>
+            <tr><td>Throughput</td><td>output tokens per second, whole server</td><td>batch size, step time</td></tr>
+            <tr><td>Queue depth</td><td><code>num_requests_running</code>, <code>num_requests_waiting</code></td><td>load against capacity</td></tr>
+            <tr><td>KV cache usage</td><td>share of cache blocks in use</td><td>concurrency × context length</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="pts">
+        <li>Report <strong>p50, p95 and p99</strong>, not the mean. The mean hides the tail that users feel.</li>
+        <li>Prometheus histograms estimate percentiles from bucket counts (<code>histogram_quantile</code> draws a straight line inside a bucket), so the bucket edges set the error of your p99.</li>
+        <li>Keep <strong>TTFT and ITL separate</strong>. One combined number mixes a compute-bound phase with a memory-bound one.</li>
+        <li><strong>Sweep</strong> the request rate (open loop) or the concurrency (closed loop). One load level is an anecdote.</li>
+        <li>Find the <strong>knee</strong>: throughput stops rising and latency climbs. Past it the KV cache fills, the server preempts and <code>num_requests_waiting</code> climbs. Do not publish numbers measured there.</li>
+        <li>Fix token lengths for comparisons, then also test heavy-tailed lengths: uniform lengths hide the tail that continuous batching handles. Use two tools; if they disagree, that is information.</li>
+      </ul>
+      <div class="box"><h3>Deliverable</h3><p>A live Grafana dashboard with TTFT, ITL, throughput and queue depth, and a scripted sweep past 1,000 concurrent requests with p50, p95 and p99, cross-checked by two tools.</p></div>
+      <div class="box"><h3>Decision point</h3><p>If TTFT spikes and <code>num_requests_waiting</code> climbs before your target concurrency, the server is preempting. Tune <code>--max-num-seqs</code>, <code>--gpu-memory-utilization</code> and chunked prefill before you measure again.</p></div>
+      <ul class="reads">
+        <li><a href="https://docs.vllm.ai/en/latest/design/v1/metrics/">vLLM metrics design</a> · <a href="https://docs.vllm.ai/en/latest/examples/online_serving/prometheus_grafana/">Prometheus and Grafana example</a></li>
+        <li><a href="https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices">Databricks: LLM inference performance engineering</a> · <a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-fundamental-concepts/">NVIDIA: benchmarking fundamentals</a></li>
+        <li><a href="https://modal.com/llm-almanac/how-to-benchmark">Modal: How to benchmark LLM engines</a></li>
+        <li><a href="https://github.com/vllm-project/guidellm">GuideLLM</a> · <a href="https://docs.vllm.ai/en/latest/benchmarking/cli/">vllm bench serve</a> · <a href="https://github.com/triton-inference-server/perf_analyzer">genai-perf</a></li>
+        <li><a href="https://developers.redhat.com/articles/2026/03/03/practical-strategies-vllm-performance-tuning">Practical strategies for vLLM performance tuning</a></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="engine">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 3</span><span class="tag">Roadmap weeks 2 and 4</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep15">Watch episode 15</a></div>
+        <h2>Inside the engine: vLLM and SGLang</h2>
+      </div>
+      <p class="core">You do not reimplement paged attention or continuous batching. You read the scheduler and the block manager until you can explain from the code why memory waste drops and why the GPU stops idling.</p>
+      <ul class="pts">
+        <li><strong>Iteration-level scheduling</strong> (Orca): decide at every step. A finished request leaves at once and a new one joins.</li>
+        <li><strong>The vLLM V1 step</strong>: a token budget (<code>max_num_batched_tokens</code>); running decodes take one token each, prefill chunks take the rest.</li>
+        <li><strong>The block manager</strong>: fixed blocks of 16 tokens, a per-request block table from logical to physical blocks, a free list, and reference counts so requests can share a block. Prefix caching hashes each full block together with everything before it. The source reports <span class="claim">60–80%</span> KV waste in older systems and <span class="claim">under 4%</span> with paging.</li>
+        <li><strong>RadixAttention</strong> (SGLang): a radix tree of token sequences, longest-prefix match, least-recently-used leaves evicted. It wins on shared system prompts, few-shot prompts and multi-turn chat; the source reports <span class="claim">up to 5x</span> throughput there and no noticeable cost on a miss.</li>
+        <li><strong>Chunked prefill</strong> (Sarathi-Serve): a long prompt in one step stalls every running decode. Chunks share each step with the decodes. The token budget trades TTFT against ITL.</li>
+      </ul>
+      <div class="box"><h3>Deliverable</h3><p>A vLLM endpoint for a 7–8B model, an SGLang variant on the same model and GPU, your notes on PagedAttention and the V1 scheduler from source, and a first prefix-reuse comparison. The roadmap's test: three sentences on how a request's blocks are looked up.</p></div>
+      <ul class="reads">
+        <li><a href="https://blog.vllm.ai/2023/06/20/vllm.html">PagedAttention blog</a> · <a href="https://arxiv.org/abs/2309.06180">paper (SOSP 2023)</a></li>
+        <li><a href="https://blog.vllm.ai/2025/01/27/v1-alpha-release.html">vLLM V1 architecture</a> · <a href="https://www.youtube.com/watch?v=jmzIvQZCLZM">Office Hours 22</a> · <a href="https://blog.vllm.ai/2025/09/05/anatomy-of-vllm.html">Inside vLLM: Anatomy of a High-Throughput Inference System</a></li>
+        <li><a href="https://lmsys.org/blog/2024-01-17-sglang/">RadixAttention and SGLang</a> · <a href="https://arxiv.org/abs/2312.07104">paper (NeurIPS 2024)</a> · <a href="https://www.youtube.com/watch?v=Ny4xxErgFgQ">talk by Lianmin Zheng</a></li>
+        <li><a href="https://www.anyscale.com/blog/continuous-batching-llm-inference">Continuous batching (Anyscale)</a> · <a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca (OSDI 2022)</a> · <a href="https://arxiv.org/abs/2403.02310">Sarathi-Serve</a></li>
+        <li>Buffer: <a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/">SGLang v0.4 zero-overhead scheduler</a></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="knobs">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 4</span><span class="tag">Roadmap weeks 6 and 7</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep16">Watch episode 16</a></div>
+        <h2>Tuning knobs, each with a crossover</h2>
+      </div>
+      <p class="core">Every knob helps in one regime and hurts in another. The result to keep is the crossover point and the quality table, not the best-case speedup.</p>
+      <h3>Quantization</h3>
+      <ul class="pts">
+        <li>FP16 is the baseline. FP8 stores weights, and often activations (W8A8), in 8 bits. INT4 weight-only methods (AWQ, GPTQ) store weights in 4 bits.</li>
+        <li>Fewer weight bytes give a faster memory-bound decode and more room for KV cache.</li>
+        <li>A few outlier channels carry large values. Round-to-nearest loses them; AWQ scales salient channels from activation statistics, SmoothQuant moves difficulty from activations to weights, LLM.int8() keeps outliers in 16 bits.</li>
+        <li><strong>Decision point:</strong> if INT4 costs more than 1–2% on your quality proxy, keep FP16 or FP8 and treat INT4 as a lever for memory pressure.</li>
+      </ul>
+      <h3>Speculative decoding</h3>
+      <p class="formula">tokens per verify pass = (1 − a<sup>k+1</sup>) / (1 − a)   (a = acceptance rate, k = draft tokens)</p>
+      <ul class="pts">
+        <li>At low load, decode is memory-bound and checking k + 1 tokens costs about one step: a gain.</li>
+        <li>At high load the batch is compute-bound, verification is no longer free, and the gain can turn into a loss. vLLM reports <span class="claim">up to 2.8x</span> at QPS 1 and a <span class="claim">1.4–1.8x slowdown</span> at high QPS. Publish your crossover.</li>
+      </ul>
+      <h3>KV eviction for long context</h3>
+      <ul class="pts">
+        <li>The cache grows linearly with context. A plain sliding window breaks quality, because the first tokens are attention sinks that take a large share of attention.</li>
+        <li>StreamingLLM keeps a few sink tokens plus a recent window, so memory stays flat. The source reports <span class="claim">up to 22.2x</span> speedup over sliding-window recomputation and stable output past 4M tokens. Other policies: H2O, SnapKV.</li>
+      </ul>
+      <div class="box"><h3>Deliverable</h3><p>FP8 and INT4 variants against FP16 on throughput and a quality proxy; speculative decoding measured at low and high QPS; a long-context eviction setup with memory and TTFT, negative results included.</p></div>
+      <ul class="reads">
+        <li><a href="https://www.youtube.com/watch?v=TSc_BibWRhM">MIT 6.5940 lecture 5: Quantization</a> and lecture 6 · <a href="https://hanlab.mit.edu/courses/2024-fall-65940">course page</a></li>
+        <li><a href="https://lilianweng.github.io/posts/2023-01-10-inference-optimization/">Lilian Weng: inference optimization</a> · <a href="https://docs.vllm.ai/en/latest/features/quantization/">vLLM quantization docs</a></li>
+        <li><a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/">vLLM speculative decoding docs</a> · <a href="https://blog.vllm.ai/2024/10/17/spec-decode.html">benchmark post</a> · <a href="https://www.youtube.com/watch?v=9wNAgpX6z_4">GPU MODE lecture 22</a></li>
+        <li><a href="https://arxiv.org/abs/2309.17453">StreamingLLM (ICLR 2024)</a> · <a href="https://arxiv.org/abs/2401.15077">EAGLE</a> · <a href="https://github.com/vllm-project/speculators">speculators</a></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="scale">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 5</span><span class="tag">Roadmap weeks 8 and 9</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep17">Watch episode 17</a></div>
+        <h2>Scale out and pay for it</h2>
+      </div>
+      <ul class="pts">
+        <li><strong>Disaggregation.</strong> Prefill is compute-bound, decode is memory-bound, and on one GPU they interfere. Separate GPU pools for each phase, with the KV cache moved between them. Judge it by goodput: requests per second that meet both a TTFT and an ITL target. Sources report: DistServe <span class="claim">7.4x more requests or 12.6x tighter SLOs</span>; Splitwise <span class="claim">1.4x throughput at 20% lower cost</span>; Mooncake in production at Kimi. In the episode's simulation the answer depends on the SLO: colocated wins at a loose target, a 2 + 2 split at a tight one.</li>
+        <li><strong>Autoscaling.</strong> Scale on queue depth (<code>num_requests_waiting</code>, through KEDA), not on CPU. GPU utilization also saturates long before latency goes bad. Queue depth moves first.</li>
+        <li><strong>Unit economics.</strong> Use the throughput at your measured knee. Utilization, not the price per hour, drives cost. Character.AI reports a <span class="claim">33x</span> cost reduction from int8 weights, activations and KV cache, multi-query attention and cross-layer KV sharing.</li>
+        <li><strong>The router.</strong> A thin service picks a cheap-small or expensive-large backend by a cost, latency and quality policy, logs the path and its cost, and caps and accounts tokens per request.</li>
+      </ul>
+      <p class="formula">cost per million tokens = hourly GPU price ÷ (tokens per second × 3,600 × utilization) × 1,000,000</p>
+      <div class="box"><h3>Deliverable</h3><p>The service on Kubernetes, autoscaled on queue depth; a router with token budgeting; cost per request on the dashboard next to latency.</p></div>
+      <div class="box"><h3>Decision point</h3><p>If Kubernetes eats whole sessions on cluster plumbing, use a managed cluster or single-node Docker plus the KEDA reading. The autoscaling signal matters more than a hand-built cluster.</p></div>
+      <ul class="reads">
+        <li><a href="https://www.youtube.com/watch?v=WwJvecXOeUA">DistServe talk</a> · <a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin">paper (OSDI 2024)</a> · <a href="https://arxiv.org/abs/2311.18677">Splitwise</a> · <a href="https://arxiv.org/abs/2407.00079">Mooncake</a></li>
+        <li><a href="https://docs.vllm.ai/en/latest/features/disagg_prefill/">vLLM disaggregated prefilling</a> · <a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation">SGLang PD disaggregation</a> · <a href="https://github.com/vllm-project/production-stack">vLLM production stack</a></li>
+        <li><a href="https://developers.redhat.com/articles/2025/09/23/how-set-kserve-autoscaling-vllm-keda">KServe autoscaling with KEDA</a></li>
+        <li><a href="https://www.tensoreconomics.com/p/llm-inference-economics-from-first">LLM inference economics from first principles</a> · <a href="https://www.digitalocean.com/community/tutorials/llm-inference-cost">worked cost example</a> · <a href="https://blog.character.ai/optimizing-ai-inference-at-character-ai-2/">Character.AI</a></li>
+        <li>Consolidation: <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">NVIDIA: Mastering LLM techniques, inference optimization</a> · map: <a href="https://pytorch.org/blog/disaggregated-inference-at-scale-with-pytorch-vllm/">PyTorch disaggregated inference</a>, <a href="https://github.com/ai-dynamo/dynamo">NVIDIA Dynamo</a>, <a href="https://llm-d.ai">llm-d</a></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="publish">
+      <div class="topic-head">
+        <div class="tags"><span class="tag">Topic 6</span><span class="tag">Roadmap week 10</span><a class="watch" href="https://claude.ai/artifact/CkSbxPqooRw3GHvX2vQpsQ#ep17">Watch episode 17</a></div>
+        <h2>Publish, then keep reading</h2>
+      </div>
+      <p>Write up the benchmark: hardware, model, exact token lengths, the concurrency sweep, p50, p95 and p99 for TTFT and ITL, and throughput. Add quantization, speculative decoding and KV eviction as labelled variants with pinned versions and exact commands. Then keep one 30-minute research session a week: arXiv cs.DC and the systems conferences, one paper's abstract, method figure and evaluation, plus the vLLM and LMSYS blogs. Edge runtimes (ONNX Runtime, TensorRT-LLM, WebLLM) are optional.</p>
+      <h3>Before you publish a benchmark</h3>
+      <ul class="check">
+        <li><label><input type="checkbox" id="c1"><span>Sweep the request rate. One concurrency level is an anecdote.</span></label></li>
+        <li><label><input type="checkbox" id="c2"><span>Report exact input and output token lengths.</span></label></li>
+        <li><label><input type="checkbox" id="c3"><span>Report p50, p95 and p99.</span></label></li>
+        <li><label><input type="checkbox" id="c4"><span>Keep TTFT and inter-token latency separate.</span></label></li>
+        <li><label><input type="checkbox" id="c5"><span>Do not measure where the server preempts. Report the knee.</span></label></li>
+        <li><label><input type="checkbox" id="c6"><span>Use realistic, heavy-tailed lengths, not only uniform ones.</span></label></li>
+        <li><label><input type="checkbox" id="c7"><span>Account for tokenizer differences before you compare tokens per second.</span></label></li>
+        <li><label><input type="checkbox" id="c8"><span>Pin engine versions and publish exact commands.</span></label></li>
+      </ul>
+    </section>
+
+    <section class="topic" id="glossary">
+      <h2>Glossary</h2>
+      <div class="tablewrap">
+        <table>
+          <tbody>
+            <tr><td>Arithmetic intensity</td><td>FLOPs done per byte moved</td></tr>
+            <tr><td>Ridge point</td><td>intensity where the compute roof and the bandwidth roof meet</td></tr>
+            <tr><td>Prefill / decode</td><td>process the prompt in one pass / write the reply one token per step</td></tr>
+            <tr><td>KV cache</td><td>stored keys and values of earlier tokens</td></tr>
+            <tr><td>Block table</td><td>per-request map from logical KV blocks to physical blocks</td></tr>
+            <tr><td>Prefix caching</td><td>reuse the KV blocks of a shared prompt start</td></tr>
+            <tr><td>Chunked prefill</td><td>split a long prompt over several steps that also carry decodes</td></tr>
+            <tr><td>TTFT / ITL</td><td>time to first token / time between output tokens</td></tr>
+            <tr><td>Knee</td><td>load where throughput stops rising and latency climbs</td></tr>
+            <tr><td>Preemption</td><td>the server evicts a running request because the KV cache is full</td></tr>
+            <tr><td>Goodput</td><td>requests per second that meet the latency targets</td></tr>
+            <tr><td>SLO</td><td>a latency target, such as "p99 TTFT under 1 s"</td></tr>
+            <tr><td>Disaggregation</td><td>prefill and decode on separate GPU pools</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Topic order, session plan, links and quoted figures: <a href="https://github.com/patchy631/time-to-first-token">patchy631/time-to-first-token</a> (CC BY 4.0). Explanations, narration, simulations and code in the series are original. The checkboxes reset when you reload the page.
+    </footer>
+  </main>
+</div>

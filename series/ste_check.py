@@ -19,7 +19,8 @@ ING_OK = {"thing", "things", "something", "nothing", "anything", "everything", "
 TECH_ING = {"learning", "training", "engineering", "embedding", "embeddings", "fine-tuning", "overfitting",
             "underfitting", "pretraining", "post-training", "caching", "routing",
             "boosting", "encoding", "sampling",  # gradient boosting, one-hot / positional encoding, temperature sampling
-            "serving", "batching", "reasoning", "decoding"}  # model serving, continuous batching, reasoning model, speculative decoding
+            "serving", "batching", "reasoning", "decoding",
+            "scheduling", "autoscaling"}  # iteration-level scheduling, autoscaling (Kubernetes)  # model serving, continuous batching, reasoning model, speculative decoding
 # Do not grow this list to make a check pass: rewrite the sentence. Add only a real technical name.
 PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+\w+ed\b", re.I)
 

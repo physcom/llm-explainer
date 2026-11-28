@@ -13,3 +13,10 @@ Collected 2026-11-21 by reading dailydoseofds.com pages. Rules for using these n
 - Conflicts between pages are listed in each file. Resolve them by computing the value from a stated configuration.
 
 Files: ep8_finetuning.md, ep9_alignment.md, ep10_inference.md, ep11_agents.md
+
+## Episodes 13-17 (Serving)
+
+`serving_guide.md` is the learning guide for the Serving part. It follows the roadmap
+https://github.com/patchy631/time-to-first-token (read 2026-11-28; README licence CC BY 4.0) and maps each roadmap week to an
+episode and its examples. The same rules apply: paraphrase, quote the roadmap's performance figures only as the source's claims,
+and put only numbers on screen that code in `examples/` prints.

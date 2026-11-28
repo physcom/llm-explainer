@@ -51,9 +51,9 @@ SEGMENTS = [
     ("evals", "e5", "A judge model can grade what a rule cannot. But it can prefer the first answer. So ask twice, with the order swapped."),
     ("evals", "e6", "This toy judge has that bias: its verdict changes for 4 of 8 pairs. Also compare any judge with a human."),
     ("evals", "e7", "Last, log a trace for each request: question, chunks, prompt and answer. Here, it shows that the right chunk is not there."),
-    ("evals", "e8", "This is the end of the series. You went from a line and a loss to classifiers, networks, and production."),
+    ("evals", "e8", "This is the end of the deep dives. You went from a line and a loss to classifiers, networks, and production."),
     ("evals", "e9", "You looked inside an LLM and built with one. Then you went deeper: fine-tuning, alignment, fast inference, agents, and now retrieval and evals."),
-    ("evals", "e10", "Now pick one task. Write ten test cases. Build the simplest agent that passes them."),
+    ("evals", "e10", "Five more episodes follow. They show how to serve one model to many users, fast and at a known cost."),
 ]
 
 # TTS only: the subtitles keep the written form.

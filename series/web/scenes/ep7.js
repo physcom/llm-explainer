@@ -476,7 +476,7 @@ SCENES_BY_EP.ep7 = (() => {
 
     // the next episodes (the deep dives): two rows when there are more than four
     const dd = LEVEL_COLOR["Deep dive"];
-    const deep = DATA.series.slice(7), nd = deep.length;
+    const deep = DATA.series.slice(7, 12), nd = deep.length;
     const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
     const nextH = H(sc, `Next: ${words[nd] || nd} deep dives`, { x: 800, y: 640, size: 26, color: dd, weight: 600 });
     const per = nd > 4 ? Math.ceil(nd / 2) : nd, GAP = 430;

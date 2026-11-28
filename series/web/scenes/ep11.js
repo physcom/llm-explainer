@@ -695,7 +695,7 @@ SCENES_BY_EP.ep11 = (() => {
     gsap.set(end1, { autoAlpha: 0 });
     fadeOut(ttl, at("t7", 0), 0.4);
     fadeIn(end1, at("t7", 0.3), 0.6);
-    const ser = DATA.series;
+    const ser = DATA.series.slice(0, 12);               // the Serving part (ep13-17) is announced at the end of ep12
     const pos2 = i => (i < 6 ? { x: 800 + (i - 2.5) * 250, y: 270 } : { x: 800 + (i - 6 - 2.5) * 250, y: 470 });
     const cards = ser.map((s, i) => {
       const { x, y } = pos2(i), col = LEVEL_COLOR[s.level], nx = i === 11;
@@ -710,7 +710,7 @@ SCENES_BY_EP.ep11 = (() => {
     showCard(6, frac("t8", 0.2));
     [7, 8, 9, 10].forEach((i, k) => { showCard(i, frac("t8", [0.48, 0.62, 0.74, 0.88][k])); });
 
-    // t9: one episode is left; the five deep dives
+    // t9: one deep dive is left; the five deep dives
     showCard(11, at("t9", 0.3));
     const bx = cards[7].x - 110, bx2 = cards[11].x + 110;
     const brk = S(sc.svg, "path", { d: `M${bx},572 L${bx},584 L${bx2},584 L${bx2},572` }, { fill: "none", stroke: LEVEL_COLOR["Deep dive"], strokeWidth: 3 });
