@@ -24,6 +24,7 @@
   --green: #83c167;
   --purple: #b189e0;
   --orange: #ff9f43;
+  --pink: #ee82c6;
   --f-display: "Newsreader", "Iowan Old Style", Georgia, serif;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", Consolas, "SFMono-Regular", monospace;
@@ -139,7 +140,7 @@ pre.out { background: transparent; border: 1px dashed var(--grid); color: #c9ccd
   <header>
     <p class="eyebrow" id="series-eyebrow">Narrated series</p>
     <h1><span class="ml">Machine learning</span> to <span class="ai">AI engineering</span></h1>
-    <p class="lede">From a line fitted to 24 houses to an application built on a large language model, then five deep dives (fine-tuning, alignment, fast inference, agents, advanced RAG with evals) and five episodes on serving one model to many users: the roofline, load tests, the scheduler, tuning knobs, and cost at scale. Each episode is an animated, narrated lesson with Python code that you can run.</p>
+    <p class="lede">From a line fitted to 24 houses to an application built on a large language model, then five deep dives (fine-tuning, alignment, fast inference, agents, advanced RAG with evals) and five episodes on serving one model to many users: the roofline, load tests, the scheduler, tuning knobs, and cost at scale. Last, six episodes do the math by hand: matrices and softmax, the transformer block, loss and eval formulas, mixture of experts with parallelism, the common network shapes, and the ladder of fine-tuning methods. Each episode is an animated, narrated lesson with Python code that you can run.</p>
     <ol class="eps" id="eps" aria-label="Episodes"></ol>
   </header>
 
@@ -202,10 +203,10 @@ const SCENES_BY_EP = {}, SCENE_ERRORS = {};
 const C = {};
 (() => {
   const css = getComputedStyle(document.documentElement);
-  ["fg", "dim", "faint", "grid", "blue", "yellow", "teal", "red", "green", "purple", "orange", "stage", "panel", "code"]
+  ["fg", "dim", "faint", "grid", "blue", "yellow", "teal", "red", "green", "purple", "orange", "pink", "stage", "panel", "code"]
     .forEach(n => { C[n] = css.getPropertyValue("--" + n).trim(); });
 })();
-const LEVEL_COLOR = { "Base": C.blue, "Intermediate": C.green, "Advanced": C.purple, "AI engineering": C.yellow, "Deep dive": C.orange, "Serving": C.teal };
+const LEVEL_COLOR = { "Base": C.blue, "Intermediate": C.green, "Advanced": C.purple, "AI engineering": C.yellow, "Deep dive": C.orange, "Serving": C.teal, "Math by hand": C.pink };
 function hexA(hex, a) {
   const n = parseInt(hex.replace("#", ""), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;

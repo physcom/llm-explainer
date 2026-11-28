@@ -24,6 +24,12 @@ Voice: Windows SAPI ("Microsoft David Desktop"). One page with an episode picker
 | 15 | Serving | Inside the scheduler | iteration, blocks, radix, chunked, budget | block manager with block tables, ref counts, hash prefix cache; radix tree with LRU on multi-turn chat; chunked prefill vs prefill-first + token budget sweep |
 | 16 | Serving | Tuning knobs | quant, quality, spec, crossover, evict | FP16/FP8/INT4 roofline effect + quality proxy (round-to-nearest vs activation-aware scaling); spec decoding crossover vs request rate; KV eviction: sink + window |
 | 17 | Serving | Scale and economics | disagg, autoscale, cost, router, publish | colocated vs disaggregated goodput under SLOs; autoscaling on queue depth vs a utilization signal; cost per million tokens + cost/latency/quality router with token budget; series wrap-up |
+| 18 | Math by hand | Matrices and softmax by hand | dot, matmul, cost, softmax, gradient | matmul cell by cell vs NumPy + shape rule; 2mnk FLOPs and tiled matmul memory reads; naive vs stable softmax (overflow), log-sum-exp, sigmoid = softmax of [x, 0]; cross-entropy gradient p - y checked by finite differences |
+| 19 | Math by hand | Inside the transformer block | scale, heads, rope, residual, ffn | dot-product variance vs d and softmax saturation; multi-head split/concat/output projection on a toy block; RoPE: scores depend only on the distance; residual + RMSNorm vs LayerNorm; SwiGLU FFN + parameter count of Llama 3 8B to 8.03 B |
+| 20 | Math by hand | Loss, evals and context | nll, perplexity, kl, overlap, context | sentence log-likelihood, NLL, cross-entropy per token; perplexity = exp(CE); KL forward vs reverse (asymmetry, distillation); BLEU (clipped n-gram precision + brevity penalty) and ROUGE (recall); stateless chat cost grows with the square of the turns, cache and compaction |
+| 21 | Math by hand | Experts and parallelism | router, balance, active, parallel, pipeline | top-k token-choice router vs expert choice with capacity; Switch load-balance loss; total vs active parameters (Mixtral 8x7B config); data + tensor parallel (column/row split equals the full product); pipeline bubble (p-1)/(m+p-1); series wrap-up |
+| 22 | Math by hand | Network shapes | autoenc, towers, cross, heads, gan | encoder/decoder as shrink then expand + autoencoder reconstruction loss; two-tower retrieval with cosine scores and an in-batch contrastive (InfoNCE) loss by hand; cross attention (queries from one sequence, keys/values from another) vs self attention, shared-KV; one body with several output heads and a summed loss; GAN on a 1-D toy: discriminator and generator losses by hand |
+| 23 | Math by hand | The fine-tuning ladder | ladder, probe, head, adapter, choose | a NumPy body pretrained on task A, adapted to task B: freeze all + linear probe; feature extraction + new head; unfreeze the top layers; bottleneck adapter (down, nonlinearity, up, residual, zero start) vs LoRA (ep8) in trainable parameters, accuracy and inference cost; series wrap-up |
 
 Episodes 1-7 are the core course (frozen). Episodes 8-12 ("Deep dive", orange) were added 2026-11-21/22 from the topic map of
 https://www.dailydoseofds.com (its course lessons are members-only: only freely readable pages were used, as a cross-check;
@@ -39,6 +45,14 @@ to "episode ten" and go deeper. All five share one simulation, `examples/serve_m
 scheduler; Llama 3 8B and H100 constants imported from `ep10_kv_cache.py`). Nothing in it is a GPU measurement; scenes say so.
 If `serve_model.py` changes, delete `build/examples/ep1[3-7]_*.json` (the example cache is keyed by each file's own hash).
 ep12 e8-e10 now hand off to the Serving part; ep17 ends the series (wrap-up + call to action).
+
+Episodes 18-23 ("Math by hand", pink) were added 2026-11-28 from the library map of https://www.byhand.ai/p/library
+(Prof. Tom Yeh). Most of its lessons are paid worksheet images, so it is a topic map only; the review and the gap list are in
+`research/byhand_library_review.md`. Narration and code are original; sources are primary papers. ep17 u5-u7 now hand off to
+part 4 (the serving call to action stays in ep17). After a check of the MLP / Attention / Fine-Tuning lists the user
+added ep22 (Network shapes) and ep23 (The fine-tuning ladder); ep19 gets fused QKV + MQA; ep21 hands off to ep22; ep23 ends the
+series (wrap-up + call to action). ep12's hand-off scene shows
+only cards 1-17.
 
 ep2 is fixed: ep1's last narration line (k6) announces "a model that is good on old data but bad on new data".
 
@@ -109,6 +123,23 @@ Republish: Artifact publish `web/dist/series.html` with `files` = every `web/dis
       loads all 17 episodes and renders every line with no scene errors (headless Edge probe). Sent: page, ep11-ep17 mp4.
       Learning guide: `research/serving_guide.md` and the page `web/dist/serving-guide.html`, published separately at
       https://claude.ai/artifact/5Dh9DbYazzHjavmfweYiaF (private).
+- [x] Episodes 18-23 (Math by hand, pink; topic map: byhand.ai library, review in research/byhand_library_review.md) built by
+      six forks 2026-11-28 (ep18-21 first; after a check of the MLP / Attention / Fine-Tuning lists the user added ep22-23).
+      Main session: SERIES, LEVEL_COLOR "Math by hand" = pink (--pink #ee82c6), lede, ep12 slice(0, 17), ep17 u5-u7 (serving
+      CTA + hand-off with six dashed cards, re-recorded), ep21 q5-q6 hand-off to ep22-23 (q6 reworded "from a frozen model to
+      full fine-tuning", re-recorded); ep19 got fused QKV + MHA/GQA/MQA. ep23 ends the series (wrap-up grid of all 23 cards,
+      rows built from each episode's level, + "take one formula, calculate it on paper, check it with code").
+      Reviewed: narration numbers re-derived, contact sheets, STE 0 problems in all 23 (669 lines, 12,496 words).
+      Released with build.py --release ep1 ... ep23 and published 2026-11-28 (version 6). 23 episodes, about 97 minutes;
+      offline page probe (headless Edge, every episode, middle + end of every line, 1,338 seeks): 0 errors.
+      Sent: page, ep17-ep23 mp4.
+- Math-by-hand lengths: ep18 4:29, ep19 4:34, ep20 4:24, ep21 4:27, ep22 4:22, ep23 4:30.
+- ep18-23 known flaws: voice not auditioned (many respellings in each SPOKEN list: RoPE, SwiGLU, BLEU "blue", ROUGE "roozh",
+  Mixtral, le/chat, GAN); all toys are labelled on screen; ep18 tiled-read counts are a counting model (not a GPU);
+  ep19 gradient test uses a deliberately weak start (example says so, narration does not); ep20 BLEU is sentence-level
+  without smoothing, chat costs rest on stated assumptions; ep21 FLOPs leave out attention, tensor parallel has no comm cost;
+  ep22 two-tower trains and tests on the same 4 pairs, GAN settings were tuned after tries; ep23 is one toy network, the new
+  head does not beat the probe (narration says so). tools/sheet.py can show a false "tl before initialization" now and then.
 - Serving lengths: ep13 4:15, ep14 4:16, ep15 4:12, ep16 4:15, ep17 4:34 (longest in the series).
 - ep13-17 known flaws: voice not auditioned; every serving number except ep13's CPU roofline is the serve_model simulation
   (ideal roofline + 1 ms step overhead, no GPU measurement; scenes say so); ep13's CPU numbers are a real measurement whose

@@ -388,7 +388,7 @@ SCENES_BY_EP.ep17 = (() => {
     fadeIn(tn, frac("r5", 0.3), 0.4);
   }
 
-  /* ---------------------------------------------------------------- 5 publish, and the end of the series */
+  /* ---------------------------------------------------------------- 5 publish, then the hand-off to part 4 (math by hand) */
   function publish(sc, N) {
     const ttl = title(sc, "Publish the benchmark", "u1");
     const items = [
@@ -412,49 +412,34 @@ SCENES_BY_EP.ep17 = (() => {
     fadeIn(lead, at("u1", 0.8), 0.4);
     fadeOut([ttl, lead, ...rowsE.flat()], at("u5", 0), 0.4);
 
-    // u5, u6: the whole series
-    const end1 = H(sc, "The series", { y: 78, size: 56, font: "serif", weight: 600 });
-    gsap.set(end1, { autoAlpha: 0 });
-    fadeIn(end1, at("u5", 0.3), 0.6);
-    const ser = DATA.series;
-    const per = [6, 6, 5];
-    const pos = i => {
-      const row = i < 6 ? 0 : i < 12 ? 1 : 2, col = i - [0, 6, 12][row];
-      return { x: 800 + (col - (per[row] - 1) / 2) * 236, y: 210 + row * 150 };
-    };
-    const cards = ser.map((s, i) => {
-      const { x, y } = pos(i), col = LEVEL_COLOR[s.level] || C.grid;
-      const r2 = rect(sc, x - 108, y - 58, 216, 116, col, { fill: hexA(col, 0.08), rx: 12, sw: 2.5 });
-      const n = H(sc, `Episode ${s.n}`, { x, y: y - 34, size: 17, color: C.dim, font: "mono" });
-      const t = H(sc, s.title, { x, y: y + 12, size: 21, weight: 600, wrap: 196 });
-      return { r2, n, t, col, x, y };
-    });
-    const showCard = (i, t) => { if (!cards[i]) return; show(cards[i].r2, t, 0.4); fadeIn([cards[i].n, cards[i].t], t + 0.05, 0.4, { dy: 8 }); };
-    [0, 1, 2, 3, 4].forEach((i, j) => showCard(i, frac("u5", [0.35, 0.47, 0.6, 0.72, 0.84][j])));
-    showCard(5, at("u6", 0.2));
-    showCard(6, frac("u6", 0.22));
-    [7, 8, 9, 10, 11].forEach((i, j) => showCard(i, frac("u6", 0.4 + j * 0.05)));
-    [12, 13, 14, 15, 16].forEach((i, j) => showCard(i, frac("u6", 0.68 + j * 0.05)));
-    if (cards[16]) tl.to(cards[16].r2, { fill: hexA(cards[16].col, 0.25), strokeWidth: 4, duration: 0.5 }, frac("u6", 0.95));
-    const brk = (a, b, y, col, txt, key, f) => {
-      if (!cards[a] || !cards[b]) return;
-      const x1 = cards[a].x - 108, x2 = cards[b].x + 108;
-      const p = S(sc.svg, "path", { d: `M${x1},${y - 10} L${x1},${y} L${x2},${y} L${x2},${y - 10}` }, { fill: "none", stroke: col, strokeWidth: 3 });
-      hide(p);
-      const l = L(sc, txt, (x1 + x2) / 2, y + 28, 20, col, { weight: 600 });
-      draw(p, frac(key, f), 0.6);
-      fadeIn(l, frac(key, f + 0.05), 0.4, { dy: 0 });
-      return [p, l];
-    };
-    brk(12, 16, 584, LEVEL_COLOR.Serving, "serving: five episodes", "u6", 0.8);
-
-    // u7: the call to action
+    // u5: the call to action for the serving part
+    const ctaT = H(sc, "Your next step", { y: 120, size: 50, font: "serif", weight: 600 });
+    gsap.set(ctaT, { autoAlpha: 0 });
+    fadeIn(ctaT, at("u5", 0.2), 0.5);
     const steps = ["rent one GPU", "serve one small model", "measure", "change one knob", "measure again", "publish the numbers"];
-    const cta = steps.map((s, i) => chip(sc, `${i + 1}  ${s}`, [C.yellow, C.green, C.blue, C.orange, C.blue, SV][i], { x: 800, y: i < 3 ? 690 : 770, size: 26 }));
+    const cta = steps.map((s, i) => chip(sc, `${i + 1}  ${s}`, [C.yellow, C.green, C.blue, C.orange, C.blue, SV][i], { x: 800, y: i < 3 ? 330 : 430, size: 28 }));
     rowLayout(cta.slice(0, 3), 800, 30);
     rowLayout(cta.slice(3), 800, 30);
-    const tt = [0.05, 0.22, 0.4, 0.52, 0.66, 0.8];
-    cta.forEach((c, i) => fadeIn(c, frac("u7", tt[i]), 0.4));
+    const tt = [0.05, 0.2, 0.38, 0.5, 0.64, 0.8];
+    cta.forEach((c, i) => fadeIn(c, frac("u5", tt[i]), 0.4));
+
+    // u6, u7: one part is left, math by hand (dashed "next" cards)
+    const MH = LEVEL_COLOR["Math by hand"] || C.grid;
+    tl.to([ctaT, ...cta], { y: "-=60", autoAlpha: 0.35, duration: 0.6 }, at("u6", 0));
+    const part = H(sc, "Part 4 · Math by hand", { y: 560, size: 34, color: MH, weight: 600 });
+    gsap.set(part, { autoAlpha: 0 });
+    fadeIn(part, frac("u6", 0.1), 0.5);
+    const math = DATA.series.slice(17, 23);
+    const cards = math.map((s, i) => {
+      const x = 800 + (i - (math.length - 1) / 2) * 248, y = 700;
+      const r2 = rect(sc, x - 116, y - 62, 232, 124, MH, { fill: hexA(MH, 0.05), rx: 12, sw: 2.5, dash: "9 7" });
+      const n = H(sc, `Episode ${s.n} · next`, { x, y: y - 36, size: 17, color: C.dim, font: "mono" });
+      const t = H(sc, s.title, { x, y: y + 12, size: 21, weight: 600, wrap: 212 });
+      return { r2, n, t };
+    });
+    cards.forEach((c, i) => { show(c.r2, frac("u6", 0.3 + i * 0.09), 0.4); fadeIn([c.n, c.t], frac("u6", 0.33 + i * 0.09), 0.4, { dy: 8 }); });
+    if (cards[0]) tl.to(cards[0].r2, { fill: hexA(MH, 0.22), strokeWidth: 4, duration: 0.5 }, frac("u7", 0.1));
+    if (cards[1]) tl.to(cards[1].r2, { fill: hexA(MH, 0.14), duration: 0.5 }, frac("u7", 0.6));
   }
 
   return { disagg, autoscale, cost, router, publish };

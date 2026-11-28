@@ -595,7 +595,7 @@ SCENES_BY_EP.ep12 = (() => {
     const end1 = H(sc, "The series so far", { y: 78, size: 56, font: "serif", weight: 600 });
     gsap.set(end1, { autoAlpha: 0 });
     fadeIn(end1, at("e8", 0.3), 0.6);
-    const ser = DATA.series;
+    const ser = DATA.series.slice(0, 17);              // part 4 (math by hand) is announced at the end of ep17
     const pos2 = i => (i < 6 ? { x: 800 + (i - 2.5) * 250, y: 205 }
       : i < 12 ? { x: 800 + (i - 6 - 2.5) * 250, y: 380 } : { x: 800 + (i - 12 - 2) * 250, y: 650 });
     const cards2 = ser.map((s, i) => {

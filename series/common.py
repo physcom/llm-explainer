@@ -34,6 +34,13 @@ SERIES = [
     ("ep15", "Serving", "Inside the scheduler"),
     ("ep16", "Serving", "Tuning knobs"),
     ("ep17", "Serving", "Scale and economics"),
+    # Part 4: math by hand. Topics follow the library map of byhand.ai (see research/byhand_library_review.md).
+    ("ep18", "Math by hand", "Matrices and softmax by hand"),
+    ("ep19", "Math by hand", "Inside the transformer block"),
+    ("ep20", "Math by hand", "Loss, evals and context"),
+    ("ep21", "Math by hand", "Experts and parallelism"),
+    ("ep22", "Math by hand", "Network shapes"),
+    ("ep23", "Math by hand", "The fine-tuning ladder"),
 ]
 ORDER = [e for e, _, _ in SERIES]
 

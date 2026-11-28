@@ -145,9 +145,9 @@ SEGMENTS = [
     ("publish", "u2", "Sweep the request rate. Give the exact token lengths, and use a real mix of lengths."),
     ("publish", "u3", "Give p50, p95 and p99. Keep the two latencies separate, and do not report the point where the server preempts."),
     ("publish", "u4", "Count tokens with one tokenizer, and give the exact versions and commands."),
-    ("publish", "u5", "This is the end of the series. You went from a line and a loss to classifiers, networks, and production."),
-    ("publish", "u6", "You looked inside an LLM and built with one. You went deeper, and then you served one model at scale."),
-    ("publish", "u7", "Now rent one GPU and serve one small model. Measure, change one knob, measure again, and publish the numbers."),
+    ("publish", "u5", "Now rent one GPU and serve one small model. Measure, change one knob, measure again, and publish the numbers."),
+    ("publish", "u6", "One part is left: the math under all of this. You calculate each step by hand, and the code checks the result."),
+    ("publish", "u7", "Part 4 starts with the matrix product and softmax. Then it opens the transformer block."),
 ]
 
 # TTS only: the subtitles keep the written form.
