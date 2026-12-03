@@ -84,7 +84,7 @@ Republish: Artifact publish `web/dist/series.html` with `files` = every `web/dis
       headless Edge probe of the release page at the middle and end of every line (556 seeks): no script errors, no text off
       the stage.
 - [x] Released and published.
-- [ ] Not committed to git (the user has not asked). `web/dist/*.mp4` and `local/` are untracked build output.
+- [x] Committed on branch `pqc-series` 2026-12-03 (not pushed). `web/dist` and `local/` are tracked, as in `../series`.
 
 Known flaws (details in `research/epN_notes.md`, where present):
 
